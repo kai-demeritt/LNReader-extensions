@@ -4,7 +4,7 @@ An optional English classics catalog for [LNReader on iOS and Android](https://g
 
 ## Install
 
-[Download the signed Android prerelease](https://github.com/kai-demeritt/LNReader/releases/tag/v0.2.0-community.1) or [build from source](https://github.com/kai-demeritt/LNReader#run-locally). Open **Browse → Extensions**, paste this address and tap **Add URL**.
+[Download the signed Android prerelease](https://github.com/kai-demeritt/LNReader/releases/tag/v0.2.0-community.2) or [build from source](https://github.com/kai-demeritt/LNReader#run-locally). Open **Browse → Extensions**, paste this address and tap **Add URL**.
 
 ```text
 https://raw.githubusercontent.com/kai-demeritt/LNReader-extensions/main/index.json
@@ -20,7 +20,7 @@ Community users can also test the [JavaScript implementation](classics.js) with 
 https://raw.githubusercontent.com/kai-demeritt/LNReader-extensions/main/plugins.min.json
 ```
 
-In Community builds from current `main`, install version 1.1.0 or later and use **Include endnotes** in Extensions. Turn it off and reopen *The Time Machine* from Browse to hide the endnotes. Prerelease 1 always includes them. GET access is sufficient.
+In Community prerelease 2, install or reinstall version 1.1.0 or later with **GET only**. Find **Include endnotes** under **Browse → Extensions → Installed**. Turn it off and reopen *The Time Machine* from Browse to hide the endnotes. Prerelease 1 always includes them.
 
 Both sources use HTTPS on `raw.githubusercontent.com`. GitHub receives requests for the index, catalog, covers and requested chapter files. The plugin matches search terms locally. Neither source requires credentials.
 
