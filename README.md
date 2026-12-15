@@ -4,7 +4,7 @@ An optional English classics catalog for [LNReader on iOS and Android](https://g
 
 ## Install
 
-Build LNReader from current `main`. Open **Browse → Extensions**, paste this address and tap **Add URL**.
+[Download the signed Android prerelease](https://github.com/kai-demeritt/LNReader/releases/tag/v0.2.0-community.1) or [build from source](https://github.com/kai-demeritt/LNReader#run-locally). Open **Browse → Extensions**, paste this address and tap **Add URL**.
 
 ```text
 https://raw.githubusercontent.com/kai-demeritt/LNReader-extensions/main/index.json
