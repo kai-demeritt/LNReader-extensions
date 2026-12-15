@@ -20,6 +20,8 @@ Community users can also test the [JavaScript implementation](classics.js) with 
 https://raw.githubusercontent.com/kai-demeritt/LNReader-extensions/main/plugins.min.json
 ```
 
+In Community builds from current `main`, install version 1.1.0 or later and use **Include endnotes** in Extensions. Turn it off and reopen *The Time Machine* from Browse to hide the endnotes. Prerelease 1 always includes them. GET access is sufficient.
+
 Both sources use HTTPS on `raw.githubusercontent.com`. GitHub receives requests for the index, catalog, covers and requested chapter files. The plugin matches search terms locally. Neither source requires credentials.
 
 ## Editions and maintenance

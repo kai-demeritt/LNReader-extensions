@@ -1,5 +1,6 @@
 // LNReader CommonJS interface. No credentials, cookies or persistent state.
 const { fetchText } = require('@libs/fetch');
+const { storage } = require('@libs/storage');
 const { load } = require('cheerio');
 const site = 'https://raw.githubusercontent.com/kai-demeritt/LNReader-extensions/main/';
 
@@ -11,7 +12,10 @@ function item(book) {
   return { path: book.id, name: book.title, cover: book.cover };
 }
 module.exports = {
-  id: 'english-classics', name: 'English Classics JS', version: '1.0.0', site,
+  id: 'english-classics', name: 'English Classics JS', version: '1.1.0', site,
+  pluginSettings: {
+    includeNotes: { type: 'Switch', label: 'Include endnotes', value: true },
+  },
   async popularNovels(page) {
     return page === 1 ? (await catalog()).map(item) : [];
   },
@@ -24,7 +28,9 @@ module.exports = {
     const book = (await catalog()).find(book => book.id === path);
     if (!book) throw new Error('This title is no longer listed.');
     return { ...item(book), author: book.author, summary: book.summary,
-      chapters: book.chapters.map(chapter => ({ path: chapter.url, name: chapter.title })) };
+      chapters: book.chapters
+        .filter(chapter => chapter.id !== 'endnotes' || storage.get('includeNotes') !== false)
+        .map(chapter => ({ path: chapter.url, name: chapter.title })) };
   },
   async parseChapter(path) {
     if (!path.startsWith('https://raw.githubusercontent.com/standardebooks/')) throw new Error('Invalid chapter.');
