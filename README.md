@@ -22,6 +22,8 @@ https://raw.githubusercontent.com/kai-demeritt/LNReader-extensions/main/plugins.
 
 In Community prerelease 2, install or reinstall version 1.1.0 or later with **GET only**. Find **Include endnotes** under **Browse → Extensions → Installed**. Turn it off and reopen *The Time Machine* from Browse to hide the endnotes. In prerelease 2, books already saved to your library may keep the old chapter list. Builds from current `main` refresh saved chapters when you reopen a book from Browse. Downloaded chapters remain available. Prerelease 1 always includes endnotes.
 
+With a Community build from current `main`, install version 1.2.0 and open **Browse → Sources → English Classics JS → Filters**. Sort by title or chapter count. Tap an author once to include them, twice to exclude them and again to clear. Apply with the search box empty. Prerelease 2 uses the default catalog order.
+
 Both sources use HTTPS on `raw.githubusercontent.com`. GitHub receives requests for the index, catalog, covers and requested chapter files. The plugin matches search terms locally. Neither source requires credentials.
 
 ## Editions and maintenance

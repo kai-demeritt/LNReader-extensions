@@ -38,5 +38,5 @@ save('index.json', {
   sources: [{ ...common, id: 'classics', name: 'English Classics', lnreaderCatalog: 'catalog.json' }],
 });
 save('plugins.min.json', [{
-  ...common, version: '1.1.0', id: 'english-classics', name: 'English Classics JS', site: root, url: root + 'classics.js',
+  ...common, version: '1.2.0', id: 'english-classics', name: 'English Classics JS', site: root, url: root + 'classics.js',
 }]);
