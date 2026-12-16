@@ -23,12 +23,29 @@ for (const book of catalog.books) {
 const { readFileSync } = await import('node:fs');
 const { runInNewContext } = await import('node:vm');
 const plugin = { exports: {} };
-const modules = { '@libs/fetch': { fetchText: async () => JSON.stringify(catalog) }, '@libs/storage': {}, cheerio: {} };
-runInNewContext(readFileSync(new URL('./classics.js', import.meta.url), 'utf8'),
-  { module: plugin, require: name => modules[name] });
-const source = plugin.exports;
-const [index] = JSON.parse(readFileSync(new URL('./plugins.min.json', import.meta.url), 'utf8'));
-assert.equal(source.version, index.version);
+const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
+const manifest = JSON.parse(read('sources/english-classics/manifest.json'));
+const [index] = JSON.parse(read('plugins.min.json'));
+assert.equal(index.version, manifest.version);
+assert.equal(index.id, 'english-classics');
+assert.equal(index.url, index.site + 'classics.js');
+assert.equal(JSON.parse(read('index.json')).sources[0].lnreaderCatalog, 'catalog.json');
+const settings = new Map();
+const chapterURL = catalog.books[0].chapters[0].url;
+runInNewContext(read('classics.js'), {
+  module: plugin,
+  require(name) {
+    assert.equal(name, '@libs/storage');
+    return { storage: settings };
+  },
+  async fetch(path) {
+    const url = new URL(path, index.site).href;
+    if (url === index.site + 'catalog.json') return Response.json(catalog);
+    assert.equal(url, chapterURL);
+    return new Response('<body><p>Chapter text</p></body>');
+  },
+});
+const source = plugin.exports.default;
 const titles = async filters => Array.from(await source.popularNovels(1, { filters }), book => book.name);
 const [wells, stevenson] = catalog.books;
 assert.deepEqual(await titles(), [wells.title, stevenson.title]);
@@ -37,3 +54,13 @@ assert.deepEqual(await titles({ order: { value: 'length' } }), [stevenson.title,
 assert.deepEqual(await titles({ authors: { value: { include: [wells.author], exclude: [] } } }), [wells.title]);
 assert.deepEqual(await titles({ authors: { value: { include: [], exclude: [wells.author] } } }), [stevenson.title]);
 assert.equal((await source.popularNovels(2)).length, 0);
+assert.equal((await source.searchNovels('WELLS', 1))[0].path, wells.id);
+assert.equal((await source.searchNovels('wells', 2)).length, 0);
+const details = await source.parseNovel(wells.id);
+assert.equal(details.chapters.length, wells.chapters.length);
+assert.equal(details.chapters[0].path, chapterURL);
+assert.match(await source.parseChapter(details.chapters[0].path), /Chapter text/);
+settings.set('includeNotes', false);
+assert.equal((await source.parseNovel(wells.id)).chapters.length, wells.chapters.length - 1);
+await assert.rejects(source.parseChapter('https://example.org/'), /Invalid chapter/);
+await assert.rejects(source.parseNovel('unknown'), /no longer listed/);

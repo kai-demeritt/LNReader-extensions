@@ -3,11 +3,11 @@
   "name": "LNReader Extensions",
   "sources": [
     {
-      "lang": "English",
-      "version": "1.0.0",
-      "rating": "general",
       "id": "classics",
       "name": "English Classics",
+      "lang": "English",
+      "version": "1.0.1",
+      "rating": "general",
       "lnreaderCatalog": "catalog.json"
     }
   ]

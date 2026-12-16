@@ -1,7 +1,8 @@
-import { writeFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const root = 'https://raw.githubusercontent.com/kai-demeritt/LNReader-extensions/main/';
-const common = { lang: 'English', version: '1.0.0', rating: 'general' };
 const books = [
   {
     id: 'h-g-wells_the-time-machine',
@@ -32,11 +33,24 @@ function catalogEntry({ count, revision, extras = [], ...book }) {
 function save(name, value) {
   writeFileSync(new URL(name, import.meta.url), JSON.stringify(value, null, 2) + '\n');
 }
-save('catalog.json', { version: 1, books: books.map(catalogEntry) });
-save('index.json', {
-  id: 'lnreader-extensions', name: 'LNReader Extensions',
-  sources: [{ ...common, id: 'classics', name: 'English Classics', lnreaderCatalog: 'catalog.json' }],
+save('sources/classics/catalog.json', { version: 1, books: books.map(catalogEntry) });
+const here = fileURLToPath(new URL('.', import.meta.url));
+execFileSync(process.execPath, ['scripts/extension.cjs', 'build', here, root + 'index.json'], {
+  cwd: process.env.LNREADER_DIR || new URL('../LNReader/', import.meta.url), stdio: 'inherit',
 });
-save('plugins.min.json', [{
-  ...common, version: '1.2.0', id: 'english-classics', name: 'English Classics JS', site: root, url: root + 'classics.js',
-}]);
+
+// Preserve both subscription addresses and the asset URLs cached by older clients.
+const { sources, ...repository } = JSON.parse(readFileSync(new URL('dist/index.json', import.meta.url)));
+const catalogs = [];
+const plugins = [];
+for (const entry of sources) {
+  const key = entry.lnreaderCatalog ? 'lnreaderCatalog' : 'url';
+  const file = entry[key].slice(2);
+  const published = entry.id === 'classics' ? 'catalog.json'
+    : entry.id === 'english-classics' ? 'classics.js' : file;
+  copyFileSync(new URL('dist/' + file, import.meta.url), new URL(published, import.meta.url));
+  if (entry.lnreaderCatalog) catalogs.push({ ...entry, lnreaderCatalog: published });
+  else plugins.push({ ...entry, url: root + published });
+}
+save('index.json', { ...repository, sources: catalogs });
+save('plugins.min.json', plugins);
